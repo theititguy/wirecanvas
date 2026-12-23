@@ -1,0 +1,13 @@
+[
+  {
+    "id": "basic-lan",
+    "name": "LAN di esempio",
+    "description": "Router, switch e client DHCP.",
+    "expected_code": "DHCP_OK",
+    "test_source": "client",
+    "test_target": "router",
+    "test_method": "dhcp",
+    "test_protocol": "udp",
+    "test_port": 67
+  }
+]

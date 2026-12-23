@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WireCanvas · Workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<a class="skip-link" href="#content">Vai al contenuto</a>
+<header class="topbar">
+ <div class="brand"><button class="mobile-menu" id="menu-toggle" aria-expanded="false" aria-controls="lab-sidebar">Menu</button><span><b>WireCanvas<span class="brand-version">0.12.1</span></b><small>PROGETTA. SIMULA. COMPRENDI.</small></span></div>
+ <div class="topactions"><span class="environment-label">Laboratorio virtuale</span><button type="button" id="policy-status" hidden onclick="navigate('isolation')">Controlli isolamento</button><span class="save-state" id="status" role="status">Caricamento…</span><button class="primary" onclick="navigate('builder')">Setup rapido</button><details class="file-menu"><summary>File e strumenti</summary><div><button id="snapshot-btn">Crea snapshot</button><button id="export-btn">Esporta JSON</button><button id="import-btn">Importa JSON</button><button onclick="nlOpenHelp()">Guida rapida</button></div></details><input hidden type="file" id="import" accept=".json,application/json"></div>
+</header>
+<div class="workspace-bar"><div id="workspace" class="nl-workspace"></div></div>
+<div class="shell"><aside id="lab-sidebar"><label class="nav-search-label" for="nav-search">STRUMENTI</label><input id="nav-search" type="search" placeholder="Cerca una sezione…" aria-label="Cerca una sezione"><nav id="nav" aria-label="Sezioni del laboratorio"></nav><div class="aside-foot"><b>Una rete tutta da provare.</b><p>Solo simulazione. Nessun traffico verso apparati reali.</p></div></aside><main><div id="content" tabindex="-1"></div></main></div>
+<div id="toast" aria-live="polite"></div>
+<script src="/ux.js" defer></script><script src="/workspace.js" defer></script><script src="/app.js" defer></script><script src="/link_wizard.js" defer></script><script src="/faceplate.js" defer></script><script src="/virtual_wireshark.js" defer></script>
+</body></html>

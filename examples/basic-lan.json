@@ -1,0 +1,74 @@
+{
+  "version": 4,
+  "wan": false,
+  "nat": false,
+  "vlans": [
+    {
+      "id": 123,
+      "name": "Example LAN",
+      "cidr": "10.234.56.0/24",
+      "gateway": "10.234.56.1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "router",
+      "name": "Router",
+      "kind": "router",
+      "vlan": 123,
+      "ip": "10.234.56.1"
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "kind": "switch",
+      "vlan": 123,
+      "ip": "10.234.56.2"
+    },
+    {
+      "id": "client",
+      "name": "Client",
+      "kind": "client",
+      "vlan": 123,
+      "ip": "dhcp"
+    }
+  ],
+  "links": [
+    {
+      "id": "uplink",
+      "a": "router",
+      "b": "switch",
+      "vlans": [
+        123
+      ],
+      "type": "copper",
+      "speed": "1G"
+    },
+    {
+      "id": "client-link",
+      "a": "switch",
+      "b": "client",
+      "vlans": [
+        123
+      ],
+      "type": "copper",
+      "speed": "1G"
+    }
+  ],
+  "pools": [
+    {
+      "id": "pool",
+      "vlan": 123,
+      "start": "10.234.56.30",
+      "end": "10.234.56.49",
+      "server": "router",
+      "relay": "",
+      "enabled": true
+    }
+  ],
+  "rules": [],
+  "ssids": [],
+  "forwards": [],
+  "isolation": [],
+  "notes": "Minimal example for experimenting with DHCP."
+}

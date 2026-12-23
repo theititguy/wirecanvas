@@ -1,0 +1,30 @@
+[Unit]
+Description=WireCanvas - authenticated virtual networking laboratory
+After=local-fs.target
+
+[Service]
+Type=simple
+User=networklab
+Group=networklab
+WorkingDirectory=/opt/network-lab
+Environment=NETWORK_LAB_DATA_DIR=/var/lib/network-lab
+# Uncomment and change to the exact HTTPS hostname if using the nginx example.
+# Environment=NETWORK_LAB_PUBLIC_HOST=lab.intranet.example
+ExecStart=/usr/bin/python3 /opt/network-lab/server.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/network-lab
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

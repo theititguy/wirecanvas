@@ -1,0 +1,81 @@
+NETWORK LAB v0.8 — SERVIZIO LINUX PERSISTENTE CON BACKEND ISOLATO
+==================================================================
+Architettura: tecnici IT → HTTPS/nginx → 127.0.0.1:8765 (WireCanvas)
+Il piano dati dei laboratori è simulato in memoria e NON ha interfacce,
+bridge, route o connessioni verso reti vere. Nessun codice di discovery.
+
+PRIMA DI ESPORRE SU LAN: test di sicurezza, certificato TLS valido per
+i browser IT, segmentazione dell'host, patch e backup. L'esempio nginx
+NON è una configurazione pronta alla produzione.
+
+COMANDI LINUX (con spiegazione)
+1) sudo useradd --system --home-dir /var/lib/network-lab --shell /usr/sbin/nologin networklab
+   Crea l'utente di sistema non interattivo che eseguirà il backend.
+
+2) sudo install -d -m 0755 -o root -g root /opt/network-lab
+   Prepara la cartella dei file sorgente, controllata da root.
+
+3) sudo cp -a /PERCORSO/Network_Lab/. /opt/network-lab/
+   Copia l'applicazione dalla cartella estratta (sostituisci PERCORSO).
+
+4) sudo chown -R root:root /opt/network-lab
+   Protegge il codice dalle modifiche dell'utente che esegue il servizio.
+
+5) sudo install -d -m 0700 -o networklab -g networklab /var/lib/network-lab
+   Crea la cartella dei database con accesso riservato al servizio.
+
+6) sudo -u networklab env NETWORK_LAB_DATA_DIR=/var/lib/network-lab python3 /opt/network-lab/manage.py init-admin admin
+   Crea l'account admin locale; password richiesta senza mostrarla.
+   Non inserirla nel comando e non conservarla in chiaro in script.
+
+7) sudo cp /opt/network-lab/deploy/network-lab.service /etc/systemd/system/network-lab.service
+   Installa il modello di servizio (rivedi il file prima del deploy).
+
+8) sudo systemctl daemon-reload
+   Rilegge le unità systemd.
+
+9) sudo systemctl enable --now network-lab.service
+   Abilita il servizio al boot e lo avvia immediatamente.
+
+10) curl http://127.0.0.1:8765/api/healthz
+    Verifica localmente che il processo risponda.
+
+11) sudo journalctl -u network-lab -n 80 --no-pager
+    Mostra gli ultimi 80 messaggi del servizio per diagnosi.
+
+ACCOUNT (solo console locale, niente AD/LDAP o altri sistemi)
+ sudo -u networklab env NETWORK_LAB_DATA_DIR=/var/lib/network-lab python3 /opt/network-lab/manage.py add-user tecnico2
+ Crea un altro utente locale, senza assegnargli automaticamente progetti.
+ sudo -u networklab env NETWORK_LAB_DATA_DIR=/var/lib/network-lab python3 /opt/network-lab/manage.py set-password tecnico2
+ Reimposta la password e invalida tutte le sessioni dell'utente.
+ sudo -u networklab env NETWORK_LAB_DATA_DIR=/var/lib/network-lab python3 /opt/network-lab/manage.py disable-user tecnico2
+ Disabilita l'utente e revoca immediatamente le sue sessioni.
+
+ACCESSO HTTPS DA ALTRI PC
+- Configura nginx (o altro reverse proxy) come terminazione TLS; NON
+  impostare 0.0.0.0 nel server Python e NON esporre la porta 8765.
+- Copia e personalizza deploy/nginx-network-lab.example.conf: FQDN,
+  certificato/key, rete di amministrazione autorizzata e DNS interno.
+- Nell'unità systemd imposta Environment=NETWORK_LAB_PUBLIC_HOST=FQDN
+  con lo STESSO nome del blocco server_name nginx.
+- Esegui sudo systemctl daemon-reload e sudo systemctl restart network-lab
+  per applicare le variabili del servizio (interrompe brevemente le sessioni).
+- Il cookie sessione è HttpOnly, SameSite=Strict e Secure se il nome HTTPS
+  pubblico è configurato; la console HTTP locale è SOLO per amministrazione.
+- Nel firewall host apri HTTPS unicamente alle postazioni IT autorizzate;
+  limita DNS e qualunque egress del processo Python secondo la policy host.
+
+BACKUP
+ Eseguire un backup CONSISTENTE del file /var/lib/network-lab/network_lab.sqlite3
+ con lo strumento sqlite3 .backup o l'API backup di Python. Non copiare a
+ caldo il database senza una procedura coerente. Proteggere backup e password.
+ Per un backup singolo da console:
+ sudo -u networklab env NETWORK_LAB_DATA_DIR=/var/lib/network-lab python3 /opt/network-lab/backup_db.py /var/lib/network-lab/backup_$(date +%Y%m%d).sqlite3
+ Il comando crea una copia transazionale; date produce la data in formato AAAAMMGG.
+ La copia resta sulla stessa macchina: spostarla con procedure IT di backup.
+
+AVVERTENZE
+- La v0.8 non effettua un penetration test né esegue pacchetti reali.
+- Non è stata sottoposta a una revisione di sicurezza indipendente.
+- Per distribuire in ambiente aziendale occorrono hardening, test di
+  autorizzazione end-to-end, gestione patch, backup verificato e HTTPS reale.
