@@ -1,5 +1,8 @@
 # WireCanvas
 
+[![CI](https://github.com/theititguy/wirecanvas/actions/workflows/ci.yml/badge.svg)](https://github.com/theititguy/wirecanvas/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+
 WireCanvas is a browser-based virtual network lab. Build topologies, configure VLANs and ports, then trace simulated traffic through switches, routers and firewall rules.
 
 ## Features
@@ -35,3 +38,11 @@ node test_link_defaults.cjs
 ```
 
 Node.js is needed only for JavaScript tests. The interface is currently in Italian. The application binds to loopback by default; see [Linux deployment](deploy/SERVIZIO_LINUX.txt) for remote access guidance.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [roadmap](ROADMAP.md).
+
+## License
+
+Licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only).
